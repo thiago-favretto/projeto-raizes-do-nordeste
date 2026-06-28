@@ -29,10 +29,4 @@ Interface web desenvolvida para a disciplina de Projeto Multidisciplinar da UNIN
 
 ## Acesso online
 
-O site está publicado em: https://thiago-favretto.github.io/projeto-raizes-do-nordeste/
-
-## Autor
-
-Thiago Favretto
-
-Trabalho acadêmico desenvolvido para o curso da UNINTER.
+O site está publicado em: https://thiago-favretto.github.io/projeto-raizes-do-nordeste
