@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Raízes do Nordeste</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style></style>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🍲</text></svg>">
+</head>
+<body class="bg-yellow-50 min-h-screen">
+  <nav id="menu-principal" class="bg-gradient-to-r from-red-600 to-amber-200 text-white shadow-md fixed top-0 left-0 w-full z-40">
+    <div class="max-w-lg mx-auto flex flex-wrap justify-center gap-5 px-3 py-3">
+      <button onclick="mostrarTela('tela-cardapio')" class="px-3 py-1 rounded hover:bg-amber-500 text-sm font-semibold">Início</button>
+      <button onclick="mostrarTela('tela-cardapio')" class="px-3 py-1 rounded hover:bg-amber-500 text-sm font-semibold">Cardápio</button>
+      <button onclick="mostrarTela('tela-carrinho')" class="px-3 py-1 rounded hover:bg-amber-500 text-sm font-semibold">Carrinho</button>
+      <button onclick="mostrarTela('tela-acompanhamento')" class="px-3 py-1 rounded hover:bg-amber-500 text-sm font-semibold">Pedidos</button>
+      <button onclick="irParaConta()" class="px-3 py-1 rounded hover:bg-amber-500 text-sm font-semibold">Conta</button>
+    </div>
+  </nav>
+  <div id="app" class="container mx-auto p-4 max-w-lg pt-16">
+   <section id="tela-unidade" class="tela">
+      <h1 class="text-2xl font-bold mb-4 text-center">Escolha sua Unidade</h1>
+      <p class="text-gray-600 mb-6 text-center">Selecione a cidade mais próxima.</p>
+      <select id="select-unidade" class="w-full border-2 border-red-600 rounded-lg p-3 text-lg bg-white">
+        <option value="">-- Selecione uma cidade --</option>
+      </select>
+      
+      <button onclick="confirmarUnidade()" 
+              class="mt-4 w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-lg transition">
+        Confirmar Unidade
+      </button>
+    </section>
+
+    <section id="tela-cardapio" class="tela hidden">
+      <h1 class="text-2xl font-bold mb-4">Cardápio</h1>
+      <p id="info-unidade" class="text-center text-sm text-gray-500 mb-2"></p>
+      <div id="container-cardapio" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div class="flex justify-between mt-6">
+        <button onclick="mostrarTela('tela-unidade')" class="bg-gray-500 text-white px-4 py-2 rounded">
+          ← Voltar
+        </button>
+        <button onclick="mostrarTela('tela-carrinho')" class="bg-green-500 text-white px-4 py-2 rounded">
+          🛒 Carrinho (<span id="contador-carrinho">0</span>)
+        </button>
+      </div>
+    </section>
+
+    <section id="tela-carrinho" class="tela hidden">
+      <h1 class="text-2xl font-bold mb-4">Seu Carrinho</h1>
+      <div id="itens-carrinho" class="space-y-3 mb-4"></div>
+      <div class="flex justify-between items-center text-xl font-bold mb-6">
+        <span>Total:</span>
+        <span id="total-carrinho">R$ 0,00</span>
+      </div>
+      <button onclick="finalizarPedido()" class="w-full bg-green-600 text-white py-3 rounded font-bold mb-2">
+        Finalizar Pedido
+      </button>
+      <button onclick="mostrarTela('tela-cardapio')" class="w-full text-blue-500 underline">
+        Continuar Comprando
+      </button>
+      <label class="flex items-center gap-2 mb-4" id="label-fidelidade">
+        <input type="checkbox" id="usar-pontos" onchange="toggleUsoPontos()">
+        <span class="text-sm">
+          Usar pontos do programa de fidelidade?
+          (<span id="pontos-disponiveis">0</span> pts ≈ R$ <span id="pontos-valor">0,00</span>)
+        </span>
+        <button onclick="mostrarTela('tela-conta')" class="text-sm text-blue-500 underline mt-2">
+          Ver meus pontos
+        </button>
+      </label>
+    </section>
+
+    <section id="tela-resumo" class="tela hidden">
+      <div id="resumo-pagamento">
+        <h1 class="text-2xl font-bold mb-4">Resumo do Pedido</h1>
+        <div id="resumo-itens" class="mb-4"></div>
+        <div class="mb-4">
+          <p class="flex justify-between"><span>Subtotal:</span> <span id="resumo-subtotal"></span></p>
+          <p class="flex justify-between text-green-600" id="linha-desconto-fidelidade">
+            <span>Desconto Fidelidade:</span> <span id="resumo-desconto-fidelidade"></span>
+          </p>
+          <div class="flex justify-between text-xl font-bold mt-2">
+            <span>Total:</span> <span id="resumo-total"></span>
+          </div>
+        </div>
+        <h2 class="text-lg font-semibold mb-2">Forma de Pagamento</h2>
+        <div class="flex gap-2 mb-4">
+          <button onclick="selecionarPagamento('cartao')" id="btn-cartao"
+                  class="flex-1 bg-white border-2 border-gray-300 hover:border-green-500 text-gray-700 font-bold py-3 px-4 rounded-lg transition">
+            💳 Cartão
+          </button>
+          <button onclick="selecionarPagamento('pix')" id="btn-pix"
+                  class="flex-1 bg-white border-2 border-gray-300 hover:border-green-500 text-gray-700 font-bold py-3 px-4 rounded-lg transition">
+            📱 PIX
+          </button>
+        </div>
+        <p id="pagamento-selecionado" class="text-sm text-green-600 hidden mb-4"></p>
+
+        <button onclick="iniciarPagamento()" id="btn-pagar" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-lg transition disabled:opacity-50" disabled>
+          Pagar
+        </button>
+
+        <button onclick="mostrarTela('tela-carrinho')" class="w-full text-blue-500 underline mt-2">
+          Voltar ao Carrinho
+        </button>
+      </div>
+      <div id="resumo-processando" class="hidden text-center py-8">
+        <p class="text-2xl font-bold mb-4">⏳ Processando pagamento...</p>
+        <p class="text-gray-600">Aguarde um momento.</p>
+      </div>
+      <div id="resumo-sucesso" class="hidden text-center py-8">
+        <p class="text-2xl font-bold text-green-600 mb-4">✅ Pagamento aprovado!</p>
+        <p class="text-gray-600 mb-6">Seu pedido foi confirmado.</p>
+        <button onclick="mostrarTela('tela-acompanhamento')"
+                class="w-full bg-green-500 text-white font-bold py-3 rounded-lg mb-2">
+          Acompanhar Pedido
+        </button>
+        <button onclick="voltarParaCardapio()"
+                class="w-full bg-gray-500 text-white font-bold py-3 rounded-lg">
+          Fazer Novo Pedido
+        </button>
+      </div>
+    </section>  
+    <section id="tela-login" class="tela hidden">
+      <h1 class="text-2xl font-bold mb-4">Login</h1>
+      <form id="form-login" onsubmit="fazerLogin(event)">
+        <input type="text" id="input-usuario" placeholder="Email" required class="border p-2 w-full mb-2">
+        <input type="password" id="input-senha" placeholder="Senha" required class="border p-2 w-full mb-4">
+        <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded w-full">
+          Entrar
+        </button>
+      </form>
+      <p class="mt-4 text-center">
+        Não tem conta? 
+        <button onclick="mostrarTela('tela-cadastro')" class="text-blue-500 underline">
+          Cadastre-se
+        </button>
+      </p>
+    </section>
+    <section id="tela-cadastro" class="tela hidden">
+      <h1 class="text-2xl font-bold mb-4">Cadastro</h1>
+      <form id="form-cadastro" onsubmit="fazerCadastro(event)">
+        <input type="text" placeholder="Nome" required class="border p-2 w-full mb-2">
+        <input type="email" placeholder="Email" required class="border p-2 w-full mb-2">
+        <input type="password" placeholder="Senha" required class="border p-2 w-full mb-4">
+        <label class="flex items-center gap-2 mb-4">
+          <input type="checkbox" id="lgpd-checkbox" required>
+          <span class="text-sm">Aceito os termos da 
+            <a href="#" onclick="alert('Política de Privacidade: seus dados estão seguros.')" 
+              class="text-blue-500 underline">Política de Privacidade (LGPD)</a>
+          </span>
+        </label>
+        <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded w-full">
+          Cadastrar
+        </button>
+      </form>
+      <p class="mt-4 text-center">
+        Já tem conta? 
+        <button onclick="mostrarTela('tela-login')" class="text-blue-500 underline">
+          Faça login
+        </button>
+      </p>
+    </section>
+    <section id="tela-acompanhamento" class="tela hidden">
+      <h1 class="text-2xl font-bold mb-4">Meus Pedidos</h1>
+      <div id="container-pedidos" class="grid grid-cols-1 gap-4"></div>
+      <button onclick="mostrarTela('tela-cardapio')" class="mt-4 bg-green-600 text-white px-4 py-2 rounded w-full">
+        Fazer Novo Pedido
+      </button>
+    </section>
+    <section id="tela-conta" class="tela hidden">
+      <h1 class="text-2xl font-bold mb-4">Minha Conta</h1>
+      <div id="info-conta" class="bg-white rounded-lg shadow p-4 mb-4">
+        <p class="text-lg"><span class="font-semibold">Nome:</span> <span id="conta-nome"></span></p>
+        <p class="text-lg mt-2"><span class="font-semibold">E-mail:</span> <span id="conta-email"></span></p>
+        <p class="text-lg mt-2"><span class="font-semibold">Pontos programa fidelidade:</span> <span id="conta-pontos"></span></p>
+      </div>
+      <button onclick="limparDadosLGPD()" class="w-full bg-yellow-500 text-white font-bold py-3 rounded-lg mb-2">
+        Limpar meus dados (LGPD)
+      </button>
+      <button onclick="sairDaConta()" class="w-full bg-red-500 text-white font-bold py-3 rounded-lg">
+        Sair
+      </button>
+    </section>
+    <div id="modal-pronto" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div class="bg-white rounded-lg p-6 max-w-sm text-center">
+        <p class="text-2xl font-bold text-green-600 mb-2">🎉 Pedido Pronto!</p>
+        <p class="text-gray-600 mb-4">Seu pedido já está disponível para retirada.</p>
+        <button onclick="fecharModalPronto()" class="bg-green-500 text-white px-4 py-2 rounded">
+          OK
+        </button>
+      </div>
+    </div>
+
+  </div>
+  <script src="scripts/mock.js"></script>
+  <script src="scripts/app.js"></script>
+</body>
+  
+</html>
